@@ -1,0 +1,3 @@
+package("bidama-saiban", "0.1.0")
+
+packages("bidamas")

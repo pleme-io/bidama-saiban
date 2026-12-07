@@ -1,0 +1,5 @@
+package("saiban", "0.1.0")
+
+needs("kyohi", "^0.1")
+needs("ran", "^0.1")
+needs("retsu", "^0.1")

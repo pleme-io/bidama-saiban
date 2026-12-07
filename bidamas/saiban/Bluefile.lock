@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "bluefile_b3": "b3:e7f7e45fae4a92100221677826dd9c7129246c33dff951dac4bedd4d2c89af9a",
+  "manifest": {
+    "schema": 1,
+    "name": "saiban",
+    "version": "0.1.0",
+    "needs": {
+      "kyohi": "^0.1.0",
+      "ran": "^0.1.0",
+      "retsu": "^0.1.0"
+    },
+    "when": "anytime",
+    "sources": {},
+    "packages": [],
+    "runs": {},
+    "tools": [],
+    "checks": {},
+    "apps": {},
+    "catalog": null
+  },
+  "sources": {}
+}
