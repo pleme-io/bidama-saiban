@@ -86,7 +86,7 @@ caller sees no verdict, never a guessed one.
 def consult(creds, model, spec_text, artifact_text)
   r = converse(creds, model, [[:user, prompt_for(spec_text, artifact_text)]])
   if response?(r)
-    [verdict_of_text(r.text), r.tokens_in, r.tokens_out]
+    [verdict_of_text(r.text), r.input_tokens, r.output_tokens]
   else
     [nil, 0, 0]
   end
