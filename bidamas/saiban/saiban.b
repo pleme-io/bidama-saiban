@@ -32,8 +32,8 @@ the transport runs; a transport answer that is not a sound verdict record is
 refused after it. Every refusal is data (kyohi), never a throw: the caller
 escalates on the kind.
 
-    judge((c, r) -> verdict(:pass, 1.0, []), blind_context("spec", "ref"), "ref")[1] == []
-      #=> true
+    pass = (_c, _r) -> verdict(:pass, 1.0, [])
+    judge(pass, blind_context("spec", "ref"), "ref")[1] #=> []
 """
 def judge(transport, context, artifact_ref)
   refused = context_refusals(context, artifact_ref)
@@ -228,4 +228,20 @@ test "calibration counts agreement, disagreement and abstention by task"
   gold_rows = [["a", :pass], ["b", :pass], ["c", :pass], ["z", :pass]]
   assert calibration(judge_rows, gold_rows) ==
     {agreed: 1, disagreed: 1, abstained: 1}
+end
+
+test "context_refusals names each fault and nothing for a sound context"
+  assert context_refusals(blind_context("the spec", "ref"), "ref") == []
+  assert context_refusals("not a context", nil) ==
+    [
+      [:not_blind, "the context is not a saiban blind_context"],
+      [:no_artifact, "the trial names no artifact"]
+    ]
+  assert context_refusals(blind_context(nil, "ref"), "ref") ==
+    [[:no_spec, "the trial needs the spec the artifact is judged against"]]
+  assert context_refusals(blind_context("", "ref"), nil) ==
+    [
+      [:no_spec, "the trial needs the spec the artifact is judged against"],
+      [:no_artifact, "the trial names no artifact"]
+    ]
 end

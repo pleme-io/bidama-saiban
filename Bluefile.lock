@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "bluefile_b3": "b3:7b36d02c7e799ecc5ef9b17a8c570ad74a4719e31a721225496978eefa3db46e",
+  "manifest": {
+    "schema": 1,
+    "name": "bidama-saiban",
+    "version": "0.1.0",
+    "needs": {},
+    "when": "anytime",
+    "sources": {},
+    "packages": [
+      "bidamas"
+    ],
+    "runs": {},
+    "tools": [],
+    "checks": {},
+    "apps": {},
+    "catalog": null
+  },
+  "sources": {}
+}

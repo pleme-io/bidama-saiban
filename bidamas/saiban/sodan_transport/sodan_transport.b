@@ -14,7 +14,7 @@ use("moji", [:includes])
 use("retsu", %i[first size])
 use("saiban/core", %i[verdict verdict_row?])
 use("sodan/bedrock", [:converse])
-use("sodan/core", [:response?])
+use("sodan/core", %i[refusal response response?])
 
 @doc """
 prompt_for: the blind trial's prompt: the spec, the artifact, and the
@@ -84,7 +84,19 @@ caller sees no verdict, never a guessed one.
     size(consult({access_key: nil, secret_key: nil, session_token: nil, region: "us-east-2"}, "m", "S", "A")) #=> 3
 """
 def consult(creds, model, spec_text, artifact_text)
-  r = converse(creds, model, [[:user, prompt_for(spec_text, artifact_text)]])
+  answer_of(
+    converse(creds, model, [[:user, prompt_for(spec_text, artifact_text)]])
+  )
+end
+
+@doc """
+answer_of: one plane answer as `[verdict_or_nil, tokens_in, tokens_out]`: a
+response record yields its parsed verdict and its token counts; anything
+else, a refusal included, yields `[nil, 0, 0]`.
+
+    answer_of(response("no json", 5, 2, 0, nil)) #=> [nil, 5, 2]
+"""
+def answer_of(r)
   if response?(r)
     [verdict_of_text(r.text), r.input_tokens, r.output_tokens]
   else
@@ -94,7 +106,7 @@ end
 
 test "consult without credentials answers no verdict, no tokens, no network", {
   kind: :integration,
-  allow: [:network]
+  allow: %i[clock network]
 }
   r = consult(
     {access_key: nil, secret_key: nil, session_token: nil, region: "us-east-2"},
@@ -115,4 +127,35 @@ test "a protocol-speaking answer becomes a verdict; anything else stays nil"
   assert verdict_of_text("{\"value\": \"pass\", \"confidence\": 2, \"evidence\": []}").nil?
   assert includes(prompt_for("the spec", "the diff"), "SPECIFICATION")
   assert not includes(prompt_for("the spec", "the diff"), "ergo")
+end
+
+test "answer_of keeps a response's verdict and tokens and drops anything else"
+  [
+    v,
+    tin,
+    tout
+  ] = answer_of(
+    response(
+      "{\"value\": \"pass\", \"confidence\": 1, \"evidence\": [\"ok\"]}",
+      12,
+      4,
+      0,
+      80
+    )
+  )
+  assert v.value == :pass
+  assert [tin, tout] == [12, 4]
+  assert answer_of(response("prose", 7, 3, 0, nil)) == [nil, 7, 3]
+  assert answer_of(refusal(:no_credentials, "none")) == [nil, 0, 0]
+  assert answer_of(nil) == [nil, 0, 0]
+end
+
+test "verdict_of_text reads an abstention and refuses an absent or listless answer"
+  assert verdict_of_text(nil).nil?
+  assert verdict_of_text("").nil?
+  assert verdict_of_text("{\"value\": \"pass\", \"confidence\": 0.5, \"evidence\": \"ok\"}").nil?
+  assert verdict_of_text("[1, 2]").nil?
+  abstained = verdict_of_text("{\"value\": \"abstain\", \"confidence\": 0.2, \"evidence\": []}")
+  assert abstained.value == :abstain
+  assert abstained.evidence_rows == []
 end
